@@ -43,3 +43,26 @@ from both, the files are byte-identical. The build ID differs because it depends
   network, uploaded by sscg13 on 2026-08-03, under the Fishtest upload terms: "By uploading, you license your network
   under a CC0 license."
 - Author attribution: sscg13 (https://github.com/sscg13).
+
+## Android with full Stockfish 19 — libstockfish_uci.so (package r4, verified 2026-12-14)
+Distributed in Chess Analyzer Android builds with full Stockfish 19 (verified against the signed test build
+1.0.15 (26) of 2026-12-13; the first Play release with the full engine is the release after 1.0.15 build 26, built
+from the same files):
+| ABI | Size | SHA-256 of the distributed file |
+|---|---|---|
+| arm64-v8a | 99,466,584 B | 96ee1104878363fd2d40f807a139767e6750193e08d70f3e0aec9f0a709c2419 |
+| armeabi-v7a | 99,173,672 B | 73203812a9ec5108c11bdcdf83b63cdd612d5b73160b31c192e458d67bf3ba13 |
+| x86_64 | 99,516,536 B | aca2117f54939fbfa7e37c20ef44bbe99200ff12dc845f15b142198936e3ea6f |
+Rebuilt with `android-uci/build.sh` from a clean copy of THIS package (NDK 28.2.13676358, CMake 3.22.1, macOS
+host): same size; the raw files differ in 20 bytes (the GNU build ID); after removing the `.note.gnu.build-id`
+section from both, the files are byte-identical. Code, data and the embedded network are identical.
+
+## Network licence (package r4) — nn-1a298aa575a0
+- The file is byte-identical to https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
+  (SHA-256 1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2, 98,511,183 bytes) and is Stockfish 19's
+  default network (`EvalFileDefaultName` in `src/evaluate.h`).
+- Stockfish networks are published through Fishtest (tests.stockfishchess.org), whose upload terms state: "By
+  uploading, you license your network under a CC0 license." (same terms as the r3 network). The network's own
+  Fishtest page could not be re-read on 2026-12-14 (it sits behind a browser check), so its uploader and upload date
+  are not recorded here.
+

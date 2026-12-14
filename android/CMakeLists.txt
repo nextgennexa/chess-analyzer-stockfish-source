@@ -1,22 +1,23 @@
 cmake_minimum_required(VERSION 3.18)
-project(stockfish_lite LANGUAGES CXX)
+project(stockfish LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Pin and embed the Lite network. Android never downloads the full-size net.
-set(LITE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/lite")
-set(LITE_NET "${LITE_ROOT}/nn-61e7af4bb97d.nnue")
-file(SHA256 "${LITE_NET}" NET_SHA)
-if(NOT NET_SHA STREQUAL "61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b")
-  message(FATAL_ERROR "Stockfish Lite NNUE checksum mismatch")
-endif()
-configure_file("${LITE_NET}" "${CMAKE_CURRENT_BINARY_DIR}/nn-61e7af4bb97d.nnue" COPYONLY)
-file(GLOB ENGINE_SOURCES "${LITE_ROOT}/src/*.cpp" "${LITE_ROOT}/src/nnue/*.cpp")
-set_source_files_properties("${LITE_ROOT}/src/main.cpp" PROPERTIES COMPILE_DEFINITIONS "main=stockfish_engine_main")
+# Full Stockfish 19 with its official network, embedded in the library, so
+# Android grades with the same engine as desktop Stockfish 19 and Lichess.
+# The sources in lite/ are the vendored Stockfish 19 tree; without
+# USE_LITE_NET they build the full engine (bench 2497913, as upstream).
+set(ENGINE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/lite")
+include("${CMAKE_CURRENT_SOURCE_DIR}/stockfish_net.cmake")
+
+file(GLOB ENGINE_SOURCES
+  "${ENGINE_ROOT}/src/*.cpp"
+  "${ENGINE_ROOT}/src/nnue/*.cpp"
+  "${ENGINE_ROOT}/src/nnue/features/*.cpp")
+set_source_files_properties("${ENGINE_ROOT}/src/main.cpp" PROPERTIES COMPILE_DEFINITIONS "main=stockfish_engine_main")
 add_library(stockfish SHARED ffi.cpp ${ENGINE_SOURCES}
-  "${LITE_ROOT}/src/nnue/features/p_hm.cpp"
-  "${LITE_ROOT}/src/syzygy/tbprobe.cpp")
-target_compile_definitions(stockfish PRIVATE USE_LITE_NET USE_PTHREADS NDEBUG)
+  "${ENGINE_ROOT}/src/syzygy/tbprobe.cpp")
+target_compile_definitions(stockfish PRIVATE USE_PTHREADS NDEBUG)
 # Keep the engine itself optimized in Flutter debug builds too. Grading is
 # based on fixed node counts, and matching native optimization avoids making
 # development builds unnecessarily slow without changing the requested work.

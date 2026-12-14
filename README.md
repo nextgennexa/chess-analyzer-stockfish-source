@@ -8,9 +8,14 @@ scripts and data needed to rebuild the Stockfish engine binaries distributed wit
 - Android 1.0.8 (versionCode 18): `lib/<abi>/libstockfish.so` (engine library loaded in the app), built from `android/`
 - Android 1.0.8 (versionCode 19) and later: `lib/<abi>/libstockfish_uci.so` (standalone engine program that the app
   starts as a separate process and talks to over UCI), built from `android-uci/` (package r3)
+- Android builds with full Stockfish 19 (package r4; the first Play release is the one after 1.0.15 build 26):
+  `lib/<abi>/libstockfish_uci.so`, built from `android-uci/` with the official network `android/net/nn-1a298aa575a0.nnue`
 - Web 1.0.8: `stockfish/stockfish-19-lite-single.js` and `stockfish-19-lite-single.wasm`
+- Web builds with the full engine (package r4): also `stockfish/stockfish-19-single.js` / `.wasm`, unmodified
+  upstream files (see `NOTICE.md`)
 
-All builds use the same engine source (`android/lite/`) and network. See `CORRESPONDENCE.md`.
+All builds use the same engine source (`android/lite/src`). Lite builds embed the network nn-61e7af4bb97d; full
+builds (r4) embed nn-1a298aa575a0. See `CORRESPONDENCE.md`.
 
 ## Contents
 | Path | What it is |
@@ -22,6 +27,7 @@ All builds use the same engine source (`android/lite/`) and network. See `CORRES
 | `CORRESPONDENCE.md` | Evidence that this source produces the distributed binaries; checksums |
 | `upstream/stockfish.js-19.0.0.tar.gz` | Unmodified upstream source archive (nmrugg/stockfish.js tag v19.0.0) |
 | `upstream/flutter-stockfish-plugin-1.8.1.tar.gz` | Unmodified upstream Flutter plugin `stockfish` 1.8.1 (pub.dev) |
+| `android/stockfish_net.cmake`, `android/net/` | Package r4: the official Stockfish 19 network (in the release zip; downloaded and checksum-checked in a git checkout) |
 | `android-uci/` | Build files for the standalone Android engine program (versionCode 19 and later): `CMakeLists.txt`, `build.sh` |
 | `android/` | The exact Android build tree used for versionCode 18: CMakeLists.txt, ffi.cpp/ffi.h bridge, plugin Gradle files, `lite/` engine source + NNUE network |
 | `dart-plugin/` | The Dart side of the plugin (unmodified 1.8.1) that loads and talks to the engine |
@@ -35,6 +41,7 @@ own application code, which communicates with the engine through the UCI text pr
 ## Verification status
 - Android 18: VERIFIED — rebuilding from `android/` reproduces the distributed libstockfish.so except the 20-byte build ID.
 - Android 19+: VERIFIED — rebuilding with `android-uci/build.sh` reproduces the distributed libstockfish_uci.so except the GNU build ID.
+- Android full Stockfish 19 (r4): VERIFIED — rebuilding with `android-uci/build.sh` reproduces the distributed libstockfish_uci.so except the GNU build ID.
 - Web: NOT REPRODUCED LOCALLY — the distributed files are byte-identical to the upstream author's release; not rebuilt here.
 - NNUE network licence: CC0 1.0 (see `CORRESPONDENCE.md`).
 

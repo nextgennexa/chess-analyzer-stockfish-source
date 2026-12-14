@@ -47,3 +47,25 @@
 - `android-uci/CMakeLists.txt` and `android-uci/build.sh` were written by Chess Analyzer. They build the unchanged
   `android/lite/` sources (including the one-line `main.cpp` change above) as a standalone executable using the normal
   Stockfish `main`. Used by Android 1.0.8 (versionCode 19) and later.
+
+## Full Stockfish 19 (package r4, added 2026-12-14)
+- Engine source: unchanged — the same `android/lite/src` files as r3 (49 byte-identical upstream files plus the
+  one-line `main.cpp` change). The folder name `lite/` is historical: without `USE_LITE_NET` these sources build the
+  full engine (bench 2497913, as upstream Stockfish 19).
+- NNUE network `android/net/nn-1a298aa575a0.nnue`: name nn-1a298aa575a0, SHA-256
+  1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2, 98,511,183 bytes. The official Stockfish 19
+  network (`EvalFileDefaultName` in `src/evaluate.h`). Source: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue.
+  Unmodified. Embedded in the binary at build time. Licence: see `CORRESPONDENCE.md` § Network licence (package r4).
+- MODIFIED/WRITTEN by Chess Analyzer (2026-12-13):
+  - `android/stockfish_net.cmake` — new: downloads (git repository only) and SHA-256-checks the official network and
+    places it where incbin embeds it.
+  - `android/CMakeLists.txt` — builds the full engine: `USE_LITE_NET` removed, every `src/nnue/features/*.cpp`
+    compiled, network from `stockfish_net.cmake` (`patches/android-CMakeLists.txt.patch`, regenerated against the
+    plugin 1.8.1 original).
+  - `android-uci/CMakeLists.txt` — the same changes for the standalone engine program.
+- Web: builds that include the full engine also serve `stockfish-19-single.js` / `.wasm`, byte-identical to the files
+  in npm `stockfish@19.0.0` (the same archive as above; JS SHA-256
+  72772f8bdd7353e4e24245d946bb831f56bcccf02fa16a779c1b92a6c00e5cc2, WASM SHA-256
+  8725c26572762617fd96b2ea83ff130e6640b85815890d682bf8c49db0820721). Not modified; not included in this package
+  (99 MB; fetch them from that npm archive). Source = `upstream/stockfish.js-19.0.0.tar.gz`.
+

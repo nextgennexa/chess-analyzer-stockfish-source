@@ -1,0 +1,4 @@
+android/net/*.nnue
+android/net/*.part
+android-uci/build/
+android-uci/out/

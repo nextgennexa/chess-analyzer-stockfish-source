@@ -45,6 +45,16 @@ stdin/stdout. Any UCI engine built as an Android executable can replace `lib/<ab
 APK; the APK must then be re-aligned (`zipalign`) and re-signed (`apksigner`) with your own key and installed as a
 separate installation.
 
+## Android, full Stockfish 19 (package r4) — libstockfish_uci.so — VERIFIED (see CORRESPONDENCE.md)
+Same toolchain and command as above, from this package root:
+```sh
+sh android-uci/build.sh        # writes android-uci/out/<abi>/libstockfish_uci.so
+```
+The build embeds `android/net/nn-1a298aa575a0.nnue` (included in the release zip; in a git checkout,
+`android/stockfish_net.cmake` downloads it from tests.stockfishchess.org on the first build). CMake stops if its
+SHA-256 differs. Compared with r3: no `USE_LITE_NET`, all `src/nnue/features/*.cpp` compiled, the official network.
+Result: identical to the distributed files except the GNU build ID. "Using a modified engine" above applies as is.
+
 ## Web (stockfish-19-lite-single.js / .wasm) — NOT REPRODUCED LOCALLY
 The distributed files are the upstream author's release files (byte-identical to npm `stockfish@19.0.0`).
 Upstream build instructions (README of stockfish.js v19.0.0): install emscripten 3.1.7, then from the extracted
@@ -57,5 +67,9 @@ this has not been re-verified here (emscripten is not installed on the build mac
   process and exchanges UCI text lines with it.
 - Android 19 and later: the app starts `libstockfish_uci.so` as a separate process and exchanges UCI text lines
   over its standard input and output.
+- Android with full Stockfish 19 (package r4): the same, with the full engine program.
 - Web: the app starts `stockfish/stockfish-19-lite-single.js` as a Web Worker (`new Worker(...)`) and exchanges UCI
   text lines with `postMessage` / `onmessage`. The worker script loads the .wasm from the same directory.
+- Web builds that include the full engine (package r4) start `stockfish/stockfish-19-single.js` the same way for
+  analysis once its 99 MB .wasm is downloaded (unmodified npm `stockfish@19.0.0` files; see `NOTICE.md`); the Lite
+  files above stay in use until then and for the computer opponent.
