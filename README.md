@@ -38,6 +38,14 @@ builds (r4) embed nn-1a298aa575a0. See `CORRESPONDENCE.md`.
 This package contains only Stockfish and its Flutter plugin. It does not contain Chess Analyzer's
 own application code, which communicates with the engine through the UCI text protocol.
 
+## Other GPL components: Merida chess pieces (`merida/`)
+
+Since 26 December 2026 this repository also holds, in `merida/`, the source of the Merida chess
+piece set by Armando Hernandez Marroquin (GNU GPL version 2 or later) and the four recoloured
+versions (Ocean, Frost, Cosmic, Wood) that Nexa Chess (formerly Chess Analyzer) ships as separate
+image files. It is a self-contained package with its own `README.md`, `COPYING` (GPLv2) and
+`SHA256SUMS`; the top-level `SHA256SUMS` above covers the Stockfish package only.
+
 ## Verification status
 - Android 18: VERIFIED — rebuilding from `android/` reproduces the distributed libstockfish.so except the 20-byte build ID.
 - Android 19+: VERIFIED — rebuilding with `android-uci/build.sh` reproduces the distributed libstockfish_uci.so except the GNU build ID.
