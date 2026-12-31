@@ -7,7 +7,8 @@
 - Upstream archive SHA-256: 183b576fa9c8610a9be48c6e5b97506502985e64a771e769a16dbecf2f125d54 (copy in `upstream/`).
 - MODIFIED by Chess Analyzer (2026-10-17): `src/main.cpp` — one line, `uci.loop();` → `uci->loop();`
   (the native build holds the UCI engine in a std::unique_ptr). See `patches/main.cpp.patch`.
-  The other 49 source files are byte-identical to upstream.
+  The other 49 source files are byte-identical to upstream up to package r4; package r5 changes five of them (see
+  the end of this file).
 
 ## NNUE network (android/lite/nn-61e7af4bb97d.nnue)
 - Name nn-61e7af4bb97d, SHA-256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b, 1,166,381 bytes.
@@ -69,3 +70,15 @@
   8725c26572762617fd96b2ea83ff130e6640b85815890d682bf8c49db0820721). Not modified; not included in this package
   (99 MB; fetch them from that npm archive). Source = `upstream/stockfish.js-19.0.0.tar.gz`.
 
+## Faster 64-bit ARM engine and shared network (package r5, added 2026-12-31)
+- MODIFIED by Chess Analyzer (2026-12-31), in `android/lite/src`. Every change is inside `#ifdef`, so builds that do not
+  define these names compile the same code as package r4:
+  - `main.cpp` (`NEXA_DOTPROD_ENGINE`): starts the dot product engine in its place where the processor supports it.
+  - `engine.cpp`, `numa.h`, `shm.h`, `nnue/network.h`, `nnue/network.cpp` (`NEXA_NET_IMAGE`): use the network from
+    `libstockfish_net.so`, mapped by all engine processes, instead of each unpacking its own copy.
+  - `nnue/network.h`, `nnue/network.cpp` (`NEXA_WRITE_NET_IMAGE`): writes that unpacked network at build time.
+  Diffs against upstream: `patches/<file name>.patch`. All other files in `android/lite/src` are byte-identical to upstream.
+- WRITTEN by Chess Analyzer (2026-12-31): `android-uci/write_net_image.cpp`, `android-uci/net_image.S`.
+  Changed: `android-uci/CMakeLists.txt`, `android-uci/build.sh`.
+- The network itself is unchanged (nn-1a298aa575a0, see above). Its values are only stored unpacked.
+- These changes and files are under the GNU General Public License version 3 or, at your option, any later version, like Stockfish.

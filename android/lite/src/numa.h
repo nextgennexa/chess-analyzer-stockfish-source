@@ -1524,6 +1524,14 @@ class LazyNumaReplicatedSystemWide: public NumaReplicatedBase {
         prepare_replicate_from(std::move(source));
     }
 
+#ifdef NEXA_NET_IMAGE
+    LazyNumaReplicatedSystemWide(NumaReplicationContext& ctx, const T* mapped) :
+        NumaReplicatedBase(ctx) {
+        instances.emplace_back(mapped);
+        instances.resize(get_numa_config().num_numa_nodes());
+    }
+#endif
+
     LazyNumaReplicatedSystemWide(const LazyNumaReplicatedSystemWide&) = delete;
     LazyNumaReplicatedSystemWide(LazyNumaReplicatedSystemWide&& other) noexcept :
         NumaReplicatedBase(std::move(other)),

@@ -505,6 +505,21 @@ struct SharedMemoryBackendFallback {
     LargePagePtr<T> fallback_object;
 };
 
+#ifdef NEXA_NET_IMAGE
+template<typename T>
+struct SharedMemoryBackendMapped {
+    const T* mapped = nullptr;
+
+    void* get() const { return const_cast<T*>(mapped); }
+
+    SystemWideSharedConstantAllocationStatus get_status() const {
+        return SystemWideSharedConstantAllocationStatus::SharedMemory;
+    }
+
+    std::optional<std::string> get_error_message() const { return std::nullopt; }
+};
+#endif
+
 // Platform-independent wrapper
 template<typename T>
 struct SystemWideSharedConstant {
@@ -524,6 +539,12 @@ struct SystemWideSharedConstant {
 
     SystemWideSharedConstant() = default;
 
+#ifdef NEXA_NET_IMAGE
+    // Nexa Chess: the constant already lies in memory every process shares
+    // (a read-only file mapping), so nothing is copied.
+    explicit SystemWideSharedConstant(const T* mapped) :
+        backend(SharedMemoryBackendMapped<T>{mapped}) {}
+#endif
 
     // Content is addressed by its hash. An additional discriminator can be added to account for differences
     // that are not present in the content, for example NUMA node allocation.
@@ -622,7 +643,15 @@ struct SystemWideSharedConstant {
           backend);
     }
 
+#ifdef NEXA_NET_IMAGE
+    std::variant<std::monostate,
+                 SharedMemoryBackend<T>,
+                 SharedMemoryBackendFallback<T>,
+                 SharedMemoryBackendMapped<T>>
+      backend;
+#else
     std::variant<std::monostate, SharedMemoryBackend<T>, SharedMemoryBackendFallback<T>> backend;
+#endif
 };
 
 

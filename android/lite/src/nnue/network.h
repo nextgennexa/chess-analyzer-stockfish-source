@@ -81,6 +81,17 @@ class Network {
     void load_external(const std::filesystem::path&, const std::filesystem::path&, EvalFile&);
     void load_internal(EvalFile&);
 
+#ifdef NEXA_NET_IMAGE
+    // The default network from the shared, already unpacked image
+    // (tool/stockfish_uci/net_image.S).
+    static const Network* mapped_default(EvalFile&);
+#endif
+#ifdef NEXA_WRITE_NET_IMAGE
+    // Build tool: writes this network as it lies in memory, and separately
+    // its evaluation layers.
+    bool write_image(const std::string& imagePath, const std::string& layersPath) const;
+#endif
+
    private:
     void initialize();
 

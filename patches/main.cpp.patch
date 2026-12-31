@@ -1,6 +1,45 @@
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -55,7 +55,7 @@
+@@ -26,6 +26,28 @@
+ #include "tune.h"
+ #include "uci.h"
+ 
++#ifdef NEXA_DOTPROD_ENGINE
++    #include <string>
++    #include <sys/auxv.h>
++    #include <unistd.h>
++
++// Nexa Chess: this build runs on every 64-bit ARM phone. Where the processor
++// has the dot product instructions, the faster engine next to this one takes
++// over in the same process. If it cannot start, this one simply goes on.
++static void start_dotprod_engine(char* argv[]) {
++    constexpr unsigned long HwcapAsimdDp = 1UL << 20;
++    if (!(getauxval(AT_HWCAP) & HwcapAsimdDp))
++        return;
++    char          self[4096];
++    const ssize_t length = readlink("/proc/self/exe", self, sizeof(self));
++    if (length <= 0 || length == ssize_t(sizeof(self)))
++        return;
++    std::string path(self, length);
++    path.replace(path.rfind('/') + 1, std::string::npos, NEXA_DOTPROD_ENGINE);
++    execv(path.c_str(), argv);
++}
++#endif
++
+ using namespace Stockfish;
+ 
+ #ifdef __EMSCRIPTEN__
+@@ -44,6 +66,9 @@
+ #endif
+ 
+ int main(int argc, char* argv[]) {
++#ifdef NEXA_DOTPROD_ENGINE
++    start_dotprod_engine(argv);
++#endif
+     std::cout << engine_info() << std::endl;
+ 
+     Attacks::init();
+@@ -55,7 +80,7 @@
  
      Tune::init(uci->engine_options());
  

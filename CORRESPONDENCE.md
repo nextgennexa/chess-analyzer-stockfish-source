@@ -66,3 +66,14 @@ section from both, the files are byte-identical. Code, data and the embedded net
   Fishtest page could not be re-read on 2026-12-14 (it sits behind a browser check), so its uploader and upload date
   are not recorded here.
 
+## Android 1.0.21 (32) and later (package r5, verified 2026-12-31)
+| ABI | File | Size | SHA-256 of the distributed file |
+|---|---|---|---|
+| arm64-v8a | libstockfish_net.so | 115,430,712 B | fdb40013acfdd894e2117065f71aa75a4052ecf641394546f6d5d16166336c3c |
+| arm64-v8a | libstockfish_uci_dotprod.so | 990,480 B | 8d0b400642cb3b0d4b0c311bc3fb4710a710c6261c1d64238438ba79a4793f51 |
+| arm64-v8a | libstockfish_uci.so | 989,696 B | bb3d458e20e12c275611e9416eae0b6635a6bfb46e50b26970214b2c479bcd33 |
+| armeabi-v7a | libstockfish_uci.so | 99,173,672 B | 65e9ba35f1915bd6c650c6351e0791ff98fe4a7b0c165c3fd2755c038b073cda |
+| x86_64 | libstockfish_uci.so | 99,516,536 B | ac5ae5a17598790878aa2e760271c096d94e0cabaf26a97481912567d0f72c80 |
+Rebuilt with `android-uci/build.sh` from a clean copy of THIS package in another directory (NDK 28.2.13676358,
+CMake 3.22.1, macOS on Apple silicon): same sizes; each file differs in 20 bytes (the GNU build ID); after removing the
+`.note.gnu.build-id` section from both, all five files are byte-identical.

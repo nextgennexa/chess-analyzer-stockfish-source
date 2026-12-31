@@ -53,7 +53,19 @@
     #include "../emscripten/wasm_embedded_networks.h"
 #endif
 #else
-#if !defined(UNIVERSAL_BINARY) && !defined(_MSC_VER) && !defined(NNUE_EMBEDDING_OFF)
+#if defined(NEXA_NET_IMAGE)
+    // Nexa Chess: the network is in libstockfish_net.so, unpacked, and mapped
+    // read-only by every engine process.
+    #include <sys/mman.h>
+// The image is not const here: mapped_default writes to it, and a compiler may
+// drop writes to a constant.
+extern "C" unsigned char       nexa_net_image[];
+extern "C" const unsigned char nexa_net_image_end[];
+extern "C" const unsigned char nexa_net_plain_layers[];
+extern "C" const unsigned char nexa_net_plain_layers_end[];
+const unsigned char gEmbeddedNNUEData[1] = {0x0};
+const unsigned int  gEmbeddedNNUESize    = 1;
+#elif !defined(UNIVERSAL_BINARY) && !defined(_MSC_VER) && !defined(NNUE_EMBEDDING_OFF)
 INCBIN(EmbeddedNNUE, EvalFileDefaultName);
 #elif defined(UNIVERSAL_BINARY)
     // When building for the universal binary, use C++26 #embed with weak symbols so that a
@@ -281,6 +293,51 @@ void Network::load_internal(EvalFile& evalFile) {
     }
 }
 
+
+#ifdef NEXA_NET_IMAGE
+const Network* Network::mapped_default(EvalFile& evalFile) {
+    static_assert(alignof(Network) <= 16384);
+    if (usize(nexa_net_image_end - nexa_net_image) != sizeof(Network)
+        || usize(nexa_net_plain_layers_end - nexa_net_plain_layers) != sizeof(Network::network))
+    {
+        std::cerr << "libstockfish_net.so does not match this engine" << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+    const auto* net = reinterpret_cast<const Network*>(nexa_net_image);
+
+    #ifndef USE_NEON_DOTPROD
+    // The image has the layout of the dot product build. The plain build
+    // orders the small evaluation layers differently: put its version in
+    // place. The mapping is private, so only these few pages are copied.
+    constexpr usize Page  = 16384;
+    unsigned char*  to    = nexa_net_image + offsetof(Network, network);
+    const auto      first = reinterpret_cast<std::uintptr_t>(to) / Page * Page;
+    const auto last = (reinterpret_cast<std::uintptr_t>(to) + sizeof(net->network) + Page - 1)
+                    / Page * Page;
+    if (mprotect(reinterpret_cast<void*>(first), last - first, PROT_READ | PROT_WRITE) != 0)
+    {
+        std::cerr << "The network layers could not be prepared" << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+    std::memcpy(to, nexa_net_plain_layers, sizeof(net->network));
+    mprotect(reinterpret_cast<void*>(first), last - first, PROT_READ);
+    #endif
+
+    evalFile.current        = evalFile.defaultName;
+    evalFile.netDescription = "";
+    return net;
+}
+#endif
+
+#ifdef NEXA_WRITE_NET_IMAGE
+bool Network::write_image(const std::string& imagePath, const std::string& layersPath) const {
+    static_assert(std::is_trivially_copyable_v<Network>);
+    std::ofstream image(imagePath, std::ios::binary), layers(layersPath, std::ios::binary);
+    image.write(reinterpret_cast<const char*>(this), sizeof(*this));
+    layers.write(reinterpret_cast<const char*>(&network), sizeof(network));
+    return image.good() && layers.good();
+}
+#endif
 
 void Network::initialize() { initialized = true; }
 

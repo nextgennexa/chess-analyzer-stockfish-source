@@ -1,0 +1,18 @@
+--- a/src/numa.h
++++ b/src/numa.h
+@@ -1522,7 +1522,15 @@
+     LazyNumaReplicatedSystemWide(NumaReplicationContext& ctx, std::unique_ptr<T>&& source) :
+         NumaReplicatedBase(ctx) {
+         prepare_replicate_from(std::move(source));
++    }
++
++#ifdef NEXA_NET_IMAGE
++    LazyNumaReplicatedSystemWide(NumaReplicationContext& ctx, const T* mapped) :
++        NumaReplicatedBase(ctx) {
++        instances.emplace_back(mapped);
++        instances.resize(get_numa_config().num_numa_nodes());
+     }
++#endif
+ 
+     LazyNumaReplicatedSystemWide(const LazyNumaReplicatedSystemWide&) = delete;
+     LazyNumaReplicatedSystemWide(LazyNumaReplicatedSystemWide&& other) noexcept :

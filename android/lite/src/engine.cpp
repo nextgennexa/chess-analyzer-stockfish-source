@@ -62,7 +62,11 @@ Engine::Engine(std::optional<std::filesystem::path> path) :
     states(new std::deque<StateInfo>(1)),
     threads(),
     networkFile{std::nullopt, ""},
+#ifdef NEXA_NET_IMAGE
+    network(numaContext, Eval::NNUE::Network::mapped_default(networkFile)) {
+#else
     network(numaContext, get_default_network()) {
+#endif
 
     pos.set(StartFEN, false, &states->back());
 
